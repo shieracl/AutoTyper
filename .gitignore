@@ -1,0 +1,27 @@
+# AutoTyper 的本地偏好和保存时使用的临时文件
+/config.json
+/.prefs-*
+
+# 个人输入文件。仓库只保留一份用于核对字符的固定样本
+*.[tT][xX][tT]
+!/测试文本.txt
+*.log
+.env
+.env.*
+
+# Python、编辑器和本地构建文件
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+.vscode/
+.idea/
+build/
+dist/
+*.zip
+Thumbs.db
+Desktop.ini
+.DS_Store

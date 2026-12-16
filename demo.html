@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>输入核对 · AutoTyper</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #eff3f6; color: #192f42; font: 16px/1.7 system-ui, "Microsoft YaHei", sans-serif; }
+  main { width: min(860px, 92%); margin: clamp(24px, 6vh, 80px) auto; }
+  header, footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  header { color: #006b62; font-weight: 700; }
+  h1 { margin: 16px 0 6px; font-size: clamp(24px, 4vw, 34px); line-height: 1.35; }
+  p { margin: 0 0 20px; color: #4c6274; }
+  section { background: white; border: 1px solid #d9e2e8; border-radius: 16px; padding: clamp(14px, 3vw, 26px); }
+  label, output { font-weight: 650; }
+  textarea { width: 100%; display: block; margin: 10px 0 16px; min-height: 250px; padding: 18px;
+             color: inherit; font: 16px/1.8 Consolas, "Microsoft YaHei", monospace;
+             background: #f7f9fa; border: 1px solid #bac9d3; border-radius: 8px; resize: vertical; }
+  :focus-visible { outline: 3px solid #00776b; outline-offset: 2px; }
+  output { flex: 1; min-width: 185px; color: #006b62; overflow-wrap: anywhere; }
+  output.error { color: #a23824; }
+  button { border: 1px solid #bac9d3; background: white; padding: 6px 14px; border-radius: 7px; font: inherit; cursor: pointer; color: inherit; }
+  button:hover { background: #eff3f6; }
+  aside { color: #4c6274; font-size: 14px; margin-top: 16px; }
+</style>
+<main>
+  <header><span>AutoTyper</span><span>本地测试</span></header>
+  <h1>核对输入结果</h1>
+  <p>在 AutoTyper 中添加「测试文本.txt」，从第 1 位开始。按 F8 后，在倒计时结束前点击下方输入框。</p>
+  <section>
+    <header><label for="sample">测试文本</label><span id="count"></span></header>
+    <textarea id="sample" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="result" placeholder="点击这里，等待倒计时结束"></textarea>
+    <footer>
+      <output id="result" for="sample" aria-live="polite"></output>
+      <button type="button" id="reset">清空并重试</button>
+    </footer>
+  </section>
+  <aside>默认快捷键为 F9 暂停或继续、F10 急停。请先停止输入再清空。页面仅在本地比对样本，请勿输入个人信息。</aside>
+</main>
+<script>
+  const expected = Array.from([
+    "  第一行以两个半角空格开头，以两个半角空格结尾。  ",
+    "    第二行由一个 Tab 开头，转换后应为四个半角空格。",
+    "",
+    "　　第四行以两个全角空格开头。中文、English、数字 0123456789。",
+    "标点与符号  !? @#$% &* ( ) [ ] + = < > / \\ \" ' ，。！？“测试”",
+    "最后一行不追加换行。"
+  ].join("\n"));
+  const sample = document.getElementById("sample");
+  const count = document.getElementById("count");
+  const result = document.getElementById("result");
+  const describe = c => ({ " ": "半角空格", "　": "全角空格", "\n": "换行", "\t": "Tab" }[c] || "「" + c + "」");
+
+  function compare() {
+    const actual = Array.from(sample.value);
+    const first = actual.findIndex((c, i) => c !== expected[i]);
+    count.textContent = actual.length + " / " + expected.length + " 字符";
+    result.className = first < 0 ? "" : "error";
+    if (first === expected.length) {
+      result.textContent = "第 " + (first + 1) + " 位起有多余内容。";
+    } else if (first >= 0) {
+      result.textContent = "第 " + (first + 1) + " 位应为" + describe(expected[first]) + "，实际为" + describe(actual[first]) + "。";
+    } else if (actual.length === expected.length) {
+      result.textContent = "完全一致，空格和换行均已匹配。";
+    } else {
+      result.textContent = actual.length ? "已输入的部分与样本一致。" : "等待输入";
+    }
+  }
+  sample.addEventListener("input", compare);
+  document.getElementById("reset").addEventListener("click", () => {
+    sample.value = "";
+    compare();
+    sample.focus();
+  });
+  compare();
+</script>
+</html>

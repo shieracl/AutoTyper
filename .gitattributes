@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+# 样本有意保留 BOM、Tab、CRLF、行尾空格及末行无换行。
+测试文本.txt -text -whitespace
