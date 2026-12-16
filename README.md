@@ -47,4 +47,4 @@ python -B -m unittest discover -s tests -v
 
 ## 许可证
 
-本项目采用 [MIT 许可证](LICENSE)，版权归 shiercl 所有。使用、修改或再分发时，请在软件副本或实质性部分中保留版权及许可声明。
+本项目采用 [MIT 许可证](LICENSE)，版权归 shieracl 所有。使用、修改或再分发时，请在软件副本或实质性部分中保留版权及许可声明。
